@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personalizador de placas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Montserrat:wght@600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#eceef0,#121416);--card:light-dark(#fff,#1c1f22);--ink:light-dark(#17191b,#eceef0);--mute:light-dark(#5b6168,#a3a9b0);--line:light-dark(#d6dade,#30353a);--acc:#7a1830;--accs:light-dark(#f6e8ec,#3a1720);--warn:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px;max-width:1320px;margin:auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;padding:20px max(5vw,16px) 40px;max-width:1320px;margin:auto;align-items:start}
+.stage{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+#prev{width:100%;height:auto;display:block}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:10px}
+.meta b{color:var(--ink)}
+#status{font-weight:600}
+#status.bad{color:var(--warn)}
+.panel{display:grid;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h2{font-size:16px;margin:0 0 10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{min-height:44px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;font:600 15px "Instrument Sans",sans-serif;cursor:pointer;padding:6px}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.opt:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw .opt{display:flex;align-items:center;gap:8px;flex:1 1 130px}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid #0003}
+.borders{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.borders .opt svg{width:100%;height:34px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px "Instrument Sans";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bank{display:grid;gap:6px}
+.bank button{text-align:left;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:10px 12px;font:14px/1.4 "Instrument Sans";cursor:pointer}
+.bank button:hover{border-color:var(--acc)}
+.bank b{display:block}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cnt{font-size:13px;color:var(--mute);white-space:nowrap}
+.cnt.bad{color:var(--warn);font-weight:700}
+input[type=text],textarea,select{width:100%;font:16px "Instrument Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.file{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.file input{font-size:14px;max-width:100%}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:600 15px "Instrument Sans";cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+pre{overflow-x:auto;font-size:12px;background:light-dark(#f3f4f6,#15181a);padding:10px;border-radius:8px;max-height:220px}
+code{overflow-wrap:anywhere}
+.ai{border-style:dashed}
+footer{max-width:1320px;margin:auto;padding:0 max(5vw,16px) 32px;color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:420px){.borders{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){#engr{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header>
+<h1>Placa de homenagem em aço inox</h1>
+<p>Protótipo da experiência de personalização: escolha a medida, o estojo e a borda, escreva ou escolha um texto pronto e veja a gravação ajustada em tempo real.</p>
+</header>
+<main>
+<section class="stage" aria-label="Prévia">
+<svg id="prev" role="img" aria-label="Prévia da placa"></svg>
+<div class="meta"><span>Medida <b id="mSize"></b></span><span id="status"></span></div>
+</section>
+
+<div class="panel">
+<div class="box"><h2>Medida da placa</h2><div class="seg" id="sizes"></div>
+<p class="note">Cada medida tem seu próprio limite de caracteres e tamanho mínimo de letra.</p></div>
+
+<div class="box"><h2>Estojo</h2><div class="sw" id="bases"></div></div>
+
+<div class="box"><h2>Borda</h2><div class="borders" id="borders"></div></div>
+
+<div class="box"><h2>Textos prontos</h2><div class="chips" id="themes"></div><div class="bank" id="bank"></div></div>
+
+<div class="box"><h2>Sua mensagem</h2>
+<div class="row"><label for="title">Título</label><span class="cnt" id="cT"></span></div>
+<input type="text" id="title">
+<div class="row"><label for="msg">Mensagem</label><span class="cnt" id="cM"></span></div>
+<textarea id="msg"></textarea>
+<label for="font">Fonte da gravação</label>
+<select id="font"><option value="0">Clássica (serifada)</option><option value="1">Manuscrita</option><option value="2">Moderna</option></select>
+</div>
+
+<div class="box"><h2>Logotipo</h2>
+<div class="file"><input type="file" id="logo" accept="image/png,image/jpeg,image/svg+xml,application/pdf"><button class="btn ghost" id="noLogo" type="button">Remover</button></div>
+<p class="note" id="logoNote">PNG, JPG ou SVG aparecem na prévia. Na loja real, os PDFs são convertidos no servidor.</p></div>
+
+<div class="box ai"><h2>Assistente de mensagem</h2>
+<p class="note" style="margin:0">É aqui que entra o widget de IA (Typebot ou Chatbase) com o prompt da loja. Ele recebe o limite da medida escolhida (<b id="aiLim"></b>) para sugerir textos que já cabem na placa.</p></div>
+
+<div class="box"><h2>Arquivo de produção</h2>
+<p class="note" style="margin:0 0 10px">SVG vetorial em escala real (mm), só com a camada de gravação e a linha de corte. Vai anexado ao pedido.</p>
+<button class="btn" id="copy" type="button">Copiar SVG de produção</button> <span class="note" id="copied"></span>
+<details><summary style="cursor:pointer;margin-top:10px">Ver código do arquivo</summary><pre><code id="code"></code></pre></details>
+</div>
+</div>
+</main>
+<footer>Protótipo de demonstração · textos e estojos de exemplo · <a href="https://github.com/YuriB4rbosa">github.com/YuriB4rbosa</a></footer>
+
+<script>
+{
+const SIZES=[{k:'10x15',l:'10 × 15 cm',W:150,H:100,t:30,m:160},{k:'15x20',l:'15 × 20 cm',W:200,H:150,t:40,m:260},{k:'20x30',l:'20 × 30 cm',W:300,H:200,t:60,m:420}];
+const BASES=[{n:'Veludo vinho',a:'#6d1427',b:'#3d0913'},{n:'Veludo azul-petróleo',a:'#174a55',b:'#0b2a31'},{n:'Madeira',a:'#8a5a33',b:'#5a3518'},{n:'Sem estojo',a:null}];
+const BORDERS=['Nenhuma','Simples','Dupla','Cantos','Pontilhada'];
+const FONTS=[{f:'Cormorant Garamond',w:600,lh:1.22},{f:'Great Vibes',w:400,lh:1.2},{f:'Montserrat',w:600,lh:1.35}];
+const BANK={
+'Aposentadoria':[{t:'Com gratidão',m:'Pelos anos de dedicação, competência e amizade. Sua trajetória deixa marcas que o tempo não apaga. Boa nova jornada!'},{t:'Missão cumprida',m:'Uma carreira construída com ética e generosidade. Obrigado por tudo o que ensinou a cada um de nós.'}],
+'Agradecimento':[{t:'Nosso muito obrigado',m:'Pelo apoio, pela confiança e pela parceria em todos os momentos. Esta homenagem é um reconhecimento sincero.'},{t:'Reconhecimento',m:'Pelo trabalho exemplar e pelo compromisso com as pessoas. Sua contribuição faz a diferença.'}],
+'Formatura':[{t:'Parabéns, formandos',m:'Que o conhecimento conquistado seja ponte para novos sonhos. Turma 2026, o futuro começa agora.'}],
+'Inauguração':[{t:'Inauguração',m:'Este espaço foi entregue à comunidade em dezembro de 2026, fruto do esforço e da união de muitas mãos.'}]};
+const $=id=>document.getElementById(id);
+const S={size:0,base:0,border:1,font:0,theme:'Aposentadoria',logo:null,lw:1,lh:1};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ctx=document.createElement('canvas').getContext('2d');
+const meas=(t,s,F)=>{ctx.font=`${F.w} ${s}px "${F.f}"`;return ctx.measureText(t).width};
+function wrap(text,s,F,w){const out=[];for(const p of text.split('\n')){const ws=p.trim().split(/\s+/).filter(Boolean);let cur='';for(const wd of ws){const tr=cur?cur+' '+wd:wd;if(meas(tr,s,F)<=w||!cur)cur=tr;else{out.push(cur);cur=wd}}if(cur)out.push(cur)}return out}
+function fit(text,F,max,min,w,h){if(!text.trim())return{s:max,lines:[],ok:true};for(let s=max;s>=min-1e-6;s-=0.2){const L=wrap(text,s,F,w);if(L.length*s*F.lh<=h&&L.every(l=>meas(l,s,F)<=w))return{s,lines:L,ok:true}}return{s:min,lines:wrap(text,min,F,w),ok:false}}
+
+function borderSvg(i,W,H,sw){const r=(d,x='')=>`<rect x="${d}" y="${d}" width="${W-2*d}" height="${H-2*d}" fill="none" stroke="currentColor" stroke-width="${sw}" ${x}/>`;const d=H*0.05;
+if(i===1)return r(d);if(i===2)return r(d*0.8)+r(d*1.25,'');if(i===3){const c=H*0.08;let s=r(d*1.2);for(const[x,y,a]of[[d,d,0],[W-d,d,90],[W-d,H-d,180],[d,H-d,270]])s+=`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 ${c}A${c} ${c} 0 0 0 ${c} 0" fill="none" stroke="currentColor" stroke-width="${sw}"/>`;return s}
+if(i===4)return r(d,`stroke-dasharray="${sw*1.5} ${sw*2.5}" stroke-linecap="round"`);return''}
+
+function engrave(){const Z=SIZES[S.size],{W,H}=Z,F=FONTS[S.font],tv=$('title').value,mv=$('msg').value;
+const pad=H*(S.border?0.13:0.09),w=W-2*pad,h=H-2*pad;let parts=[],y=0,ok=true;
+let lg=null;if(S.logo){const lhm=h*0.2,lwm=Math.min(w*0.45,lhm*S.lw/S.lh),lhh=lwm*S.lh/S.lw;lg={w:lwm,h:lhh,y};y+=lhh+h*0.05}
+const tf=fit(tv,F,H*0.095,H*0.05,w,h*0.22);const ty=y;y+=tf.lines.length*tf.s*F.lh+(tf.lines.length?h*0.05:0);
+const mf=fit(mv,F,H*0.065,Math.max(3,H*0.03),w,h-y);const my=y;y+=mf.lines.length*mf.s*F.lh;
+ok=tf.ok&&mf.ok;const off=pad+Math.max(0,(h-y)/2);
+if(lg)parts.push(`<image href="${S.logo}" x="${(W-lg.w)/2}" y="${off+lg.y}" width="${lg.w}" height="${lg.h}"/>`);
+const txt=(f,y0)=>f.lines.map((l,i)=>`<text x="${W/2}" y="${(off+y0+f.s*0.88+i*f.s*F.lh).toFixed(2)}" font-size="${f.s.toFixed(2)}">${esc(l)}</text>`).join('');
+parts.push(`<g font-family="${F.f}" font-weight="${F.w}" text-anchor="middle" fill="currentColor">${txt(tf,ty)}${txt(mf,my)}</g>`);
+parts.push(borderSvg(S.border,W,H,H*0.006));
+return{g:parts.join(''),ok,ms:mf.s,ts:tf.s}}
+
+function render(){const Z=SIZES[S.size],{W,H}=Z,B=BASES[S.base],e=engrave();
+const p=B.a?Math.max(W,H)*0.14:H*0.06,VW=W+2*p,VH=H+2*p;
+$('prev').setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+$('prev').innerHTML=`<defs><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9ecef"/><stop offset=".45" stop-color="#b9bfc5"/><stop offset=".6" stop-color="#d8dce0"/><stop offset="1" stop-color="#9aa1a8"/></linearGradient>
+<pattern id="br" width="2" height="${H}" patternUnits="userSpaceOnUse"><rect width="2" height="${H}" fill="none"/><line x1=".5" y1="0" x2=".5" y2="${H}" stroke="#fff" stroke-opacity=".18" stroke-width=".3"/></pattern>
+${B.a?`<radialGradient id="vb" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="${B.a}"/><stop offset="1" stop-color="${B.b}"/></radialGradient>`:''}
+<filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="${H*0.012}" stdDeviation="${H*0.012}" flood-opacity=".45"/></filter></defs>
+${B.a?`<rect width="${VW}" height="${VH}" rx="${p*0.25}" fill="url(#vb)"/><rect x="${p*0.35}" y="${p*0.35}" width="${VW-p*0.7}" height="${VH-p*0.7}" rx="${p*0.15}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="${p*0.04}"/>`:''}
+<g transform="translate(${p} ${p})"><rect width="${W}" height="${H}" rx="${H*0.015}" fill="url(#st)" filter="url(#sh)"/><rect width="${W}" height="${H}" rx="${H*0.015}" fill="url(#br)"/>
+<g id="engr" style="color:#2a2e33">${e.g}</g></g>`;
+const tl=$('title').value.length,ml=$('msg').value.length,tb=tl>Z.t,mb=ml>Z.m;
+$('cT').textContent=`${tl}/${Z.t}`;$('cT').className='cnt'+(tb?' bad':'');$('cM').textContent=`${ml}/${Z.m}`;$('cM').className='cnt'+(mb?' bad':'');
+$('title').maxLength=Z.t;$('msg').maxLength=Z.m;$('mSize').textContent=Z.l;$('aiLim').textContent=`título até ${Z.t} e mensagem até ${Z.m} caracteres`;
+const st=$('status');let bad=tb||mb||!e.ok;
+st.textContent=tb||mb?`Texto acima do limite da medida ${Z.l}. Reduza para continuar.`:!e.ok?'O texto não cabe com letra legível. Reduza a mensagem.':`Letra ajustada: título ${e.ts.toFixed(1).replace('.',',')} mm · mensagem ${e.ms.toFixed(1).replace('.',',')} mm`;
+st.className=bad?'bad':'';
+const out=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">\n<!-- Placa ${Z.l} | linha de corte em vermelho, gravação em preto -->\n<rect width="${W}" height="${H}" fill="none" stroke="#ff0000" stroke-width="0.1"/>\n<g style="color:#000">${e.g}</g>\n</svg>`;
+$('code').textContent=out;$('copy').dataset.svg=out;$('copy').disabled=bad;$('copy').style.opacity=bad?.5:1}
+
+function opts(el,arr,lab,key,cls){el.innerHTML=arr.map((x,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${S[key]===i}">${lab(x,i)}</button>`).join('');
+el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S[key]=+b.dataset.i;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}}
+opts($('sizes'),SIZES,x=>`${x.l}<small>até ${x.m} caracteres</small>`,'size');
+opts($('bases'),BASES,x=>`<span class="dot" style="background:${x.a||'linear-gradient(135deg,#e9ecef,#9aa1a8)'}"></span>${x.n}`,'base');
+opts($('borders'),BORDERS,(x,i)=>`<svg viewBox="0 0 60 40" aria-hidden="true" style="color:currentColor"><rect width="60" height="40" rx="2" fill="none" stroke="currentColor" stroke-opacity=".25"/>${borderSvg(i,60,40,1)}</svg><small>${x}</small>`,'border');
+function bank(){$('themes').innerHTML=Object.keys(BANK).map(k=>`<button type="button" class="chip" aria-pressed="${k===S.theme}">${k}</button>`).join('');
+$('bank').innerHTML=BANK[S.theme].map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.t)}</b>${esc(x.m)}</button>`).join('')}
+$('themes').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.theme=b.textContent;bank()};
+$('bank').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=BANK[S.theme][+b.dataset.i];$('title').value=x.t;$('msg').value=x.m;render()};
+$('title').oninput=$('msg').oninput=render;$('font').onchange=e=>{S.font=+e.target.value;render()};
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.type==='application/pdf'){$('logoNote').textContent=`"${f.name}" recebido. Na loja real, o PDF é convertido em vetor no servidor; a prévia não mostra PDF neste protótipo.`;return}
+const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{S.logo=rd.result;S.lw=im.naturalWidth||1;S.lh=im.naturalHeight||1;$('logoNote').textContent=`Logotipo "${f.name}" aplicado.`;render()};im.src=rd.result};rd.readAsDataURL(f)};
+$('noLogo').onclick=()=>{S.logo=null;$('logo').value='';$('logoNote').textContent='Logotipo removido.';render()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('copy').dataset.svg);$('copied').textContent='Copiado.'}catch(_){$('copied').textContent='Abra "Ver código" e copie manualmente.'}};
+$('title').value=BANK.Aposentadoria[0].t;$('msg').value=BANK.Aposentadoria[0].m;
+bank();render();
+Promise.all(FONTS.map(F=>document.fonts.load(`${F.w} 20px "${F.f}"`))).then(render,render);
+}
+</script>
+</body>
+</html>
